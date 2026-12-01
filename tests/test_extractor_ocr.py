@@ -1,6 +1,8 @@
 import os
-from pii_scanner.core.extractors.ocr import ImageOcrExtractor, ocr_image
+
 from PIL import Image
+
+from pii_scanner.core.extractors.ocr import ImageOcrExtractor, ocr_image
 
 FIXTURE = os.path.join(os.path.dirname(__file__), "fixtures", "ocr_sample.png")
 
@@ -10,7 +12,8 @@ FIXTURE = os.path.join(os.path.dirname(__file__), "fixtures", "ocr_sample.png")
 
 def test_class_importable_without_pytesseract(monkeypatch):
     """pytesseract 미설치 환경에서도 ocr 모듈이 import 돼야 한다(지연 import 보증)"""
-    import sys, importlib
+    import importlib
+    import sys
     orig = sys.modules["pii_scanner.core.extractors.ocr"] # ① 원본 모듈 백업(나중에 복구)
     monkeypatch.setitem(sys.modules, "pytesseract", None) # ② pytesseract '없는 척'(import 시 ImportError)
     try:
@@ -60,6 +63,7 @@ def test_ocr_image_normalizes_unsupported_formats_and_modes():
 def test_appledouble_sidecar_is_unsupported(tmp_path):
     """맥 리소스포크 사이드카(._xxx.jpg, AppleDouble)는 이미지가 아님 — UnsupportedFormat으로 건너뜀."""
     import pytest
+
     from pii_scanner.core.extractors import UnsupportedFormat
     p = tmp_path / "._사진.jpg"
     p.write_bytes(b"\x00\x05\x16\x07" + b"\x00" * 60)

@@ -5,7 +5,13 @@ import os
 import re
 
 from pii_scanner.core.models import (
-    FileResult, ScanResult, PiiHit, PiiType, Status, Confidence, RiskLevel,
+    Confidence,
+    FileResult,
+    PiiHit,
+    PiiType,
+    RiskLevel,
+    ScanResult,
+    Status,
 )
 
 # scan_id 는 파일명 구성요소가 되므로(그리고 CLI --scan-id 로 사용자 입력이 됨)

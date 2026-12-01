@@ -4,9 +4,13 @@ import re
 from collections.abc import Iterator
 
 from pii_scanner.core.detectors.base import Detector
-from pii_scanner.core.masking import count_masks, count_digits
+from pii_scanner.core.masking import count_digits, count_masks
 from pii_scanner.core.models import (
-    PiiHit, PiiType, RiskLevel, Status, Confidence,
+    Confidence,
+    PiiHit,
+    PiiType,
+    RiskLevel,
+    Status,
 )
 
 # 마스킹 문자 — masking.MASK_CHARS 와 동일 셋만 사용(count_masks 판정과 어긋나지 않게).

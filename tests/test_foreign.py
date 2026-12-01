@@ -1,5 +1,5 @@
 from pii_scanner.core.detectors.foreign import ForeignDetector
-from pii_scanner.core.models import Status, Confidence, PiiType
+from pii_scanner.core.models import Confidence, PiiType, Status
 
 D = ForeignDetector()
 

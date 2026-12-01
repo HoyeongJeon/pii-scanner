@@ -6,7 +6,11 @@ from collections.abc import Iterator
 from pii_scanner.core.detectors.base import Detector
 from pii_scanner.core.masking import count_masks
 from pii_scanner.core.models import (
-    PiiHit, PiiType, RiskLevel, Status, Confidence,
+    Confidence,
+    PiiHit,
+    PiiType,
+    RiskLevel,
+    Status,
 )
 
 _MOBILE = re.compile(

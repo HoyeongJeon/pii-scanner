@@ -3,7 +3,7 @@ import time
 
 import pytest
 
-from pii_scanner.core.timeout import run_with_timeout, CallTimeout
+from pii_scanner.core.timeout import CallTimeout, run_with_timeout
 
 
 def test_returns_result_when_fast():

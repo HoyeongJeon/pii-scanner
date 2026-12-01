@@ -1,5 +1,6 @@
 import docx
 import openpyxl
+
 from pii_scanner.core.extractors.office import DocxExtractor, XlsxExtractor
 
 

@@ -1,5 +1,5 @@
-from pii_scanner.core.detectors.phone import MobileDetector, LandlineDetector
-from pii_scanner.core.models import Status, PiiType, RiskLevel
+from pii_scanner.core.detectors.phone import LandlineDetector, MobileDetector
+from pii_scanner.core.models import PiiType, RiskLevel, Status
 
 
 def test_mobile_detected_high_risk():

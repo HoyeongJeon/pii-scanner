@@ -1,6 +1,6 @@
-from pii_scanner.core.detectors.rrn import RrnDetector
 from pii_scanner.core.checksum import rrn_checksum_valid
-from pii_scanner.core.models import Status, Confidence, PiiType, RiskLevel
+from pii_scanner.core.detectors.rrn import RrnDetector
+from pii_scanner.core.models import Confidence, PiiType, RiskLevel, Status
 
 D = RrnDetector()
 
@@ -176,8 +176,9 @@ def test_new_era_boundary_birth_kept():
 # 잡아야 할 것과 잡으면 안 되는 것을 같은 표에 두어 어느 쪽으로 틀어져도 깨지게 한다.
 # ---------------------------------------------------------------------------
 import pytest as _pytest
-from pii_scanner.core.detectors.foreign import ForeignDetector as _Foreign
+
 from pii_scanner.core.detectors.driver import DriverDetector as _Driver
+from pii_scanner.core.detectors.foreign import ForeignDetector as _Foreign
 
 _SEP_CASES = [
     ("hyphen", "-", 1), ("space", " ", 1), ("tab", "\t", 1), ("nbsp", "\xa0", 1),

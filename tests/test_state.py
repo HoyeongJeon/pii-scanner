@@ -1,7 +1,14 @@
 import pytest
 
 from pii_scanner.connectors.state import ScanState
-from pii_scanner.core.models import FileResult, PiiHit, PiiType, Status, Confidence, RiskLevel
+from pii_scanner.core.models import (
+    Confidence,
+    FileResult,
+    PiiHit,
+    PiiType,
+    RiskLevel,
+    Status,
+)
 
 
 def _hit():

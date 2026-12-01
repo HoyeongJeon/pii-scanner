@@ -100,9 +100,10 @@ def _cmd_auth(argv):
 
 def _cmd_dropbox(argv):
     import dropbox  # 지연 import — [dropbox] extra 미설치 시 로컬 스캔까지 깨지지 않게
+
     from pii_scanner.connectors import credentials, dropbox_client
-    from pii_scanner.connectors.state import ScanState
     from pii_scanner.connectors.dropbox_conn import DropboxConnector
+    from pii_scanner.connectors.state import ScanState
     parser = argparse.ArgumentParser(prog="pii-scan dropbox", description="Dropbox 스캔")
     parser.add_argument("--root", required=True, help="스캔 시작 경로(네임스페이스 기준)")
     parser.add_argument("--out", required=True, help="리포트 출력 폴더")

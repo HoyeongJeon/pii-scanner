@@ -3,7 +3,7 @@ from __future__ import annotations
 from pdfminer.high_level import extract_text
 from pdfminer.pdfdocument import PDFEncryptionError
 
-from pii_scanner.core.extractors.base import Extractor, EncryptedFileError
+from pii_scanner.core.extractors.base import EncryptedFileError, Extractor
 from pii_scanner.core.locate import Locator, PageLineLocator
 from pii_scanner.core.timeout import run_with_timeout
 
@@ -40,6 +40,7 @@ class PdfExtractor(Extractor):
         # timeout 을 두면 '멈춤'이 '예외'가 되어 process_file 의 파일단위 격리가 에러로 기록·재개한다.
         import pdf2image
         from PIL import Image
+
         from pii_scanner.core.extractors.ocr import ocr_image
         # 대판형 스캔(도면·현수막 등)이 PIL 폭탄 가드(1.8억 화소)에 걸림(T-013 8건) —
         # 16MP 축소(ocr_image)와 스크립트 RLIMIT_AS가 방어하므로 상한만 완화.

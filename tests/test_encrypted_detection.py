@@ -38,6 +38,7 @@ def test_office_non_ole_does_not_raise_encrypted(tmp_path):
 
 def test_pdf_encryption_error_maps_to_encrypted(tmp_path, monkeypatch):
     from pdfminer.pdfdocument import PDFEncryptionError
+
     import pii_scanner.core.extractors.pdf as pdfmod
 
     def boom(path):

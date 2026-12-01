@@ -1,6 +1,8 @@
 import pytest
+
 pytest.importorskip("dropbox")
 from unittest.mock import MagicMock, patch
+
 from pii_scanner.connectors import dropbox_client as dc
 
 

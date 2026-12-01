@@ -1,5 +1,7 @@
 import os
+
 import pytest
+
 from pii_scanner.cli import main
 
 
@@ -65,6 +67,7 @@ def test_cli_unknown_enable_key_errors(tmp_path):
 def test_cli_exits_nonzero_and_reports_when_root_is_unreadable(tmp_path, capsys):
     """경로 오타·권한 차단이 '깨끗함 + exit 0' 으로 보고되면 감사가 무효가 된다."""
     import openpyxl
+
     from pii_scanner import cli
 
     out = tmp_path / "out"

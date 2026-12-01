@@ -1,5 +1,6 @@
 import pytest
-from pii_scanner.connectors.base import SourceFile, Connector
+
+from pii_scanner.connectors.base import Connector, SourceFile
 
 
 def test_sourcefile_is_abstract():
@@ -30,10 +31,10 @@ def test_concrete_sourcefile_works_as_context_manager():
     assert sf.logical_path == "/dropbox/a.txt"
 
 
-from pii_scanner.core.scanner import scan
 from pii_scanner.config import ScanConfig
 from pii_scanner.core.extractors import EncryptedFileError
 from pii_scanner.core.extractors.base import Extractor
+from pii_scanner.core.scanner import scan
 
 
 class _FakeSF(SourceFile):

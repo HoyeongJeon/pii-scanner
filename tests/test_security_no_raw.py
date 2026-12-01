@@ -1,7 +1,8 @@
 import openpyxl
-from pii_scanner.core.scanner import scan_paths
+
 from pii_scanner.config import ScanConfig
 from pii_scanner.core.extractors.base import Extractor
+from pii_scanner.core.scanner import scan_paths
 from pii_scanner.reporters.excel import write_excel
 from pii_scanner.reporters.html import write_html
 
@@ -99,10 +100,10 @@ def test_state_jsonl_has_no_raw_pii(tmp_path):
 
 def test_parallel_state_jsonl_has_no_raw_pii(tmp_path, monkeypatch):
     # 병렬 경로(scan_parallel)도 상태파일에 마스킹 스니펫만 남겨야 한다.
-    from pii_scanner.connectors.base import SourceFile, Connector
+    import pii_scanner.core.scanner as scn
+    from pii_scanner.connectors.base import Connector, SourceFile
     from pii_scanner.connectors.state import ScanState
     from pii_scanner.core.scanner import scan_parallel
-    import pii_scanner.core.scanner as scn
 
     src = _make_src(tmp_path)
     text = (src / "a.txt").read_text(encoding="utf-8")
@@ -126,10 +127,13 @@ def test_parallel_state_jsonl_has_no_raw_pii(tmp_path, monkeypatch):
 
 
 def test_dropbox_temp_is_outside_any_sync_folder():
-    import os, tempfile
+    import os
+    import tempfile
+
     import pytest
     pytest.importorskip("dropbox")
     from unittest.mock import MagicMock
+
     from pii_scanner.connectors.dropbox_conn import DropboxSourceFile
 
     dbx = MagicMock()

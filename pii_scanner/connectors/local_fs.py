@@ -5,7 +5,7 @@ import os
 from collections.abc import Callable, Iterator
 
 from pii_scanner.config import ScanConfig
-from pii_scanner.connectors.base import SourceFile, Connector
+from pii_scanner.connectors.base import Connector, SourceFile
 from pii_scanner.core.models import FileResult
 
 # os.walk 은 onerror 를 안 주면 listdir 실패를 통째로 삼킨다. 그러면 "그 폴더에 개인정보

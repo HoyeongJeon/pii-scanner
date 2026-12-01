@@ -1,4 +1,5 @@
 import zipfile
+
 from pii_scanner.core.extractors.hwpx import HwpxExtractor
 
 SECTION_XML = (

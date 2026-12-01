@@ -1,6 +1,8 @@
 import os
 import stat
+
 import pytest
+
 from pii_scanner.connectors import credentials as cr
 
 

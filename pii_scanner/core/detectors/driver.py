@@ -4,9 +4,13 @@ import re
 from collections.abc import Iterator
 
 from pii_scanner.core.detectors.base import Detector
-from pii_scanner.core.masking import count_masks, strip_separators, SEPARATOR_CLASS
+from pii_scanner.core.masking import SEPARATOR_CLASS, count_masks, strip_separators
 from pii_scanner.core.models import (
-    PiiHit, PiiType, RiskLevel, Status, Confidence,
+    Confidence,
+    PiiHit,
+    PiiType,
+    RiskLevel,
+    Status,
 )
 
 # 2-2-6-2 (지역2 연도2 일련6 검증2), 숫자/마스킹.

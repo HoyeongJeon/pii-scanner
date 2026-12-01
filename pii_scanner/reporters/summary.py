@@ -3,7 +3,7 @@ from __future__ import annotations
 import datetime
 from dataclasses import dataclass, field
 
-from pii_scanner.core.models import ScanResult, Status, PiiType
+from pii_scanner.core.models import PiiType, ScanResult, Status
 
 
 @dataclass

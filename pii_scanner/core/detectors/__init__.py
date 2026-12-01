@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from pii_scanner.core.detectors.rrn import RrnDetector
+from pii_scanner.core.detectors.driver import DriverDetector
+from pii_scanner.core.detectors.email import EmailDetector
 from pii_scanner.core.detectors.foreign import ForeignDetector
 from pii_scanner.core.detectors.passport import PassportDetector
-from pii_scanner.core.detectors.driver import DriverDetector
-from pii_scanner.core.detectors.phone import MobileDetector, LandlineDetector
-from pii_scanner.core.detectors.email import EmailDetector
+from pii_scanner.core.detectors.phone import LandlineDetector, MobileDetector
+from pii_scanner.core.detectors.rrn import RrnDetector
 
 # 키 → 탐지기 클래스
 _REGISTRY = {

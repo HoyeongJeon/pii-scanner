@@ -1,6 +1,6 @@
-from pii_scanner.core.scanner import scan_paths
 from pii_scanner.config import ScanConfig
-from pii_scanner.core.models import Status, PiiType
+from pii_scanner.core.models import PiiType, Status
+from pii_scanner.core.scanner import scan_paths
 
 
 def test_scan_detects_across_files(tmp_path):

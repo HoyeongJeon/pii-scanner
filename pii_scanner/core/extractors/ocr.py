@@ -35,7 +35,10 @@ def ocr_image(img) -> str:
 class ImageOcrExtractor(Extractor):
     def extract(self, path: str) -> str:
         from PIL import Image, ImageFile  # lazy
-        from pii_scanner.core.extractors import UnsupportedFormat  # lazy — 패키지 순환 import 회피
+
+        from pii_scanner.core.extractors import (
+            UnsupportedFormat,  # lazy — 패키지 순환 import 회피
+        )
         with open(path, "rb") as f:
             if f.read(4) == _APPLEDOUBLE_MAGIC:
                 raise UnsupportedFormat("AppleDouble 메타파일(맥 ._사이드카) — 이미지 본문 아님")

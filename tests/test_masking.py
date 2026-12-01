@@ -1,5 +1,9 @@
 from pii_scanner.core.masking import (
-    MASK_CHARS, is_mask_char, strip_separators, count_masks, count_digits
+    MASK_CHARS,
+    count_digits,
+    count_masks,
+    is_mask_char,
+    strip_separators,
 )
 
 
@@ -26,8 +30,12 @@ def test_count_masks_and_digits():
 # 탭·NBSP 구분 주민번호가 정확히 그렇게 미탐이었다.
 # ---------------------------------------------------------------------------
 import re
+
 from pii_scanner.core.masking import (
-    SEPARATOR_CLASS, _DETECTOR_SEPARATORS, _SEPARATORS, strip_separators,
+    _DETECTOR_SEPARATORS,
+    _SEPARATORS,
+    SEPARATOR_CLASS,
+    strip_separators,
 )
 
 

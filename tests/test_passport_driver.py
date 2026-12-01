@@ -1,6 +1,6 @@
-from pii_scanner.core.detectors.passport import PassportDetector
 from pii_scanner.core.detectors.driver import DriverDetector
-from pii_scanner.core.models import Status, Confidence, PiiType, RiskLevel
+from pii_scanner.core.detectors.passport import PassportDetector
+from pii_scanner.core.models import Confidence, PiiType, RiskLevel, Status
 
 
 def test_passport_detected_presumed():

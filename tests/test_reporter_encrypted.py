@@ -1,8 +1,9 @@
 import openpyxl
-from pii_scanner.core.models import ScanResult, FileResult
-from pii_scanner.reporters.summary import summarize
+
+from pii_scanner.core.models import FileResult, ScanResult
 from pii_scanner.reporters.excel import write_excel
 from pii_scanner.reporters.html import write_html
+from pii_scanner.reporters.summary import summarize
 
 
 def _result():

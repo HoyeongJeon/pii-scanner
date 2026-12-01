@@ -1,4 +1,8 @@
-from pii_scanner.core.checksum import rrn_checksum_valid, luhn_valid, corp_reg_checksum_valid
+from pii_scanner.core.checksum import (
+    corp_reg_checksum_valid,
+    luhn_valid,
+    rrn_checksum_valid,
+)
 
 
 def test_valid_synthetic_rrn_passes():

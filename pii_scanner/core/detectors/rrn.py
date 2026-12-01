@@ -4,13 +4,20 @@ import datetime
 import re
 from collections.abc import Iterator
 
-from pii_scanner.core.checksum import rrn_checksum_valid, corp_reg_checksum_valid
+from pii_scanner.core.checksum import corp_reg_checksum_valid, rrn_checksum_valid
 from pii_scanner.core.detectors.base import Detector
 from pii_scanner.core.masking import (
-    count_masks, count_digits, strip_separators, SEPARATOR_CLASS,
+    SEPARATOR_CLASS,
+    count_digits,
+    count_masks,
+    strip_separators,
 )
 from pii_scanner.core.models import (
-    PiiHit, PiiType, RiskLevel, Status, Confidence,
+    Confidence,
+    PiiHit,
+    PiiType,
+    RiskLevel,
+    Status,
 )
 
 # 6자리(생년월일) + 구분자 + 7자리(성별1 + 일련6) — 숫자 또는 마스킹문자.

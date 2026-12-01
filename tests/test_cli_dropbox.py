@@ -1,12 +1,15 @@
 import pytest
+
 pytest.importorskip("dropbox")
-from unittest.mock import patch, MagicMock, ANY
+from unittest.mock import ANY, MagicMock, patch
+
 from pii_scanner.cli import main
 
 
 def test_cli_module_imports_without_touching_dropbox_at_top_level():
     # cli 진입점은 dropbox 를 최상단에서 import 하면 안 된다(로컬 스캔 base 설치 보호).
-    import ast, pathlib
+    import ast
+    import pathlib
     src = pathlib.Path("pii_scanner/cli.py").read_text(encoding="utf-8")
     tree = ast.parse(src)
     top_imports = [
@@ -52,9 +55,17 @@ def test_dropbox_subcommand_runs_scan(tmp_path):
 def test_dropbox_report_includes_resumed_files(tmp_path):
     # 재개 완료 후 리포트는 이번 실행분뿐 아니라 이전 실행 누적분까지 포함해야 한다(I1 회귀 방지).
     import openpyxl
-    from pii_scanner.core.models import (
-        FileResult, ScanResult, PiiHit, PiiType, Status, Confidence, RiskLevel)
+
     from pii_scanner.connectors.state import ScanState
+    from pii_scanner.core.models import (
+        Confidence,
+        FileResult,
+        PiiHit,
+        PiiType,
+        RiskLevel,
+        ScanResult,
+        Status,
+    )
     out = tmp_path / "out"
     state_dir = tmp_path / "state"
 

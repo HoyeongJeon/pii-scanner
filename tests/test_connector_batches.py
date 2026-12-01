@@ -1,5 +1,5 @@
-from pii_scanner.connectors.base import Connector, SourceFile
 from pii_scanner.config import ScanConfig
+from pii_scanner.connectors.base import Connector, SourceFile
 
 
 class _SF(SourceFile):

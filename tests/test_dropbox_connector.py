@@ -1,11 +1,15 @@
 import os
 import tempfile
+
 import pytest
+
 pytest.importorskip("dropbox")
 from unittest.mock import MagicMock
+
 import dropbox as _dbx
-from pii_scanner.connectors.dropbox_conn import DropboxSourceFile, DropboxConnector
+
 from pii_scanner.config import ScanConfig
+from pii_scanner.connectors.dropbox_conn import DropboxConnector, DropboxSourceFile
 
 
 def test_sourcefile_downloads_to_systemp_and_deletes():
@@ -56,8 +60,9 @@ def test_sourcefile_cleans_temp_when_download_fails():
 
 def test_retry_honors_zero_backoff():
     # backoff=0(즉시 재시도)을 1초로 바꾸지 않는다(I2 회귀 방지).
-    from pii_scanner.connectors.dropbox_conn import _retry
     import dropbox
+
+    from pii_scanner.connectors.dropbox_conn import _retry
     slept = []
     calls = {"n": 0}
     def fn():
@@ -136,8 +141,9 @@ def test_iter_files_saves_cursor_across_pages_with_state(tmp_path):
 
 def test_retry_respects_rate_limit_backoff():
     # 429: Retry-After(backoff) 만큼 정확히 대기 후 재시도.
-    from pii_scanner.connectors.dropbox_conn import _retry
     import dropbox
+
+    from pii_scanner.connectors.dropbox_conn import _retry
     slept = []
     calls = {"n": 0}
     def fn():
@@ -151,8 +157,9 @@ def test_retry_respects_rate_limit_backoff():
 
 def test_retry_backs_off_on_server_error_then_succeeds():
     # 5xx: 지수 백오프(지터 0 일 때 1,2초) 후 성공.
-    from pii_scanner.connectors.dropbox_conn import _retry
     import dropbox
+
+    from pii_scanner.connectors.dropbox_conn import _retry
     slept = []
     calls = {"n": 0}
     def fn():
@@ -166,8 +173,9 @@ def test_retry_backs_off_on_server_error_then_succeeds():
 
 def test_retry_does_not_swallow_api_error():
     # 409 등 ApiError 는 재시도하지 않고 즉시 전파(스킵+기록은 호출부 몫).
-    from pii_scanner.connectors.dropbox_conn import _retry
     import dropbox
+
+    from pii_scanner.connectors.dropbox_conn import _retry
     def fn():
         raise dropbox.exceptions.ApiError("rid", "err", "msg", None)
     with pytest.raises(dropbox.exceptions.ApiError):
@@ -222,8 +230,9 @@ def test_iter_batches_resumes_from_saved_cursor(tmp_path):
 
 def test_retry_retries_on_connection_error_then_succeeds():
     # 일시적 네트워크 끊김(ConnectionError)도 지수 백오프(지터 0 → 1,2초)로 재시도 후 성공.
-    from pii_scanner.connectors.dropbox_conn import _retry
     import requests
+
+    from pii_scanner.connectors.dropbox_conn import _retry
     slept = []
     calls = {"n": 0}
     def fn():
@@ -236,8 +245,9 @@ def test_retry_retries_on_connection_error_then_succeeds():
 
 
 def test_retry_retries_on_timeout():
-    from pii_scanner.connectors.dropbox_conn import _retry
     import requests
+
+    from pii_scanner.connectors.dropbox_conn import _retry
     calls = {"n": 0}
     def fn():
         calls["n"] += 1
@@ -249,8 +259,9 @@ def test_retry_retries_on_timeout():
 
 def test_retry_reraises_connection_error_after_max_tries():
     # 영속적 네트워크 오류는 max_tries 후 그대로 전파(무한 재시도 금지).
-    from pii_scanner.connectors.dropbox_conn import _retry
     import requests
+
+    from pii_scanner.connectors.dropbox_conn import _retry
     def fn():
         raise requests.exceptions.ConnectionError("down")
     with pytest.raises(requests.exceptions.ConnectionError):
@@ -260,9 +271,9 @@ def test_retry_reraises_connection_error_after_max_tries():
 def test_iter_batches_drives_scan_parallel_end_to_end(tmp_path, monkeypatch):
     # 실제 DropboxConnector.iter_batches → scan_parallel 종단 경로: 2페이지를 병렬 기록하고
     # 페이지마다 커서가 진행돼 최종 커서까지 저장되는지(통합 seam) 검증.
+    import pii_scanner.core.scanner as scn
     from pii_scanner.connectors.state import ScanState
     from pii_scanner.core.scanner import scan_parallel
-    import pii_scanner.core.scanner as scn
 
     dbx = MagicMock()
     page1 = MagicMock(entries=[_file("a.txt", "/팀/a.txt"), _file("b.txt", "/팀/b.txt")],
@@ -286,3 +297,19 @@ def test_iter_batches_drives_scan_parallel_end_to_end(tmp_path, monkeypatch):
                       ScanState("e2e", base_dir=str(tmp_path / "state")).load_results().files)
     assert recorded == ["/팀/a.txt", "/팀/b.txt", "/팀/c.txt"]
     assert st.load_cursor() == "C2"
+
+
+def test_source_file_carries_content_hash_from_listing():
+    import dropbox
+
+    from pii_scanner.config import ScanConfig
+    from pii_scanner.connectors.dropbox_conn import DropboxConnector
+
+    entry = dropbox.files.FileMetadata(
+        name="a.txt", path_lower="/a.txt", path_display="/A.txt", content_hash="h" * 64)
+    res = MagicMock(entries=[entry], cursor="c", has_more=False)
+    dbx = MagicMock()
+    dbx.files_list_folder.return_value = res
+    conn = DropboxConnector(dbx, "")
+    assert [sf.content_hash for sf in conn.iter_files(ScanConfig())] == ["h" * 64]
+    assert [sf.content_hash for b in conn.iter_batches(ScanConfig()) for sf in b] == ["h" * 64]

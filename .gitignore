@@ -29,3 +29,6 @@ htmlcov/
 .DS_Store
 .idea/
 .vscode/
+
+# 스캔 결과 압축본 등 — 실제 PII 가 들어 있을 수 있다
+*.zip

@@ -1,7 +1,13 @@
-from pii_scanner.reporters.summary import summarize
 from pii_scanner.core.models import (
-    ScanResult, FileResult, PiiHit, PiiType, Status, Confidence, RiskLevel,
+    Confidence,
+    FileResult,
+    PiiHit,
+    PiiType,
+    RiskLevel,
+    ScanResult,
+    Status,
 )
+from pii_scanner.reporters.summary import summarize
 
 
 def _hit(status):
@@ -54,9 +60,10 @@ def test_unreadable_paths_counted_separately_not_as_scanned_files():
 
 def test_stamp_scan_meta_records_provenance_deterministically():
     import datetime
+
+    import pii_scanner
     from pii_scanner.config import ScanConfig
     from pii_scanner.reporters.summary import Summary, stamp_scan_meta
-    import pii_scanner
 
     s = stamp_scan_meta(Summary(), ScanConfig(),
                         now=datetime.datetime(2026, 8, 28, 9, 30, 0, 123456))

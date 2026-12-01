@@ -1,5 +1,5 @@
 from pii_scanner.core.detectors.base import Detector
-from pii_scanner.core.models import PiiType, RiskLevel, Status, Confidence, PiiHit
+from pii_scanner.core.models import Confidence, PiiHit, PiiType, RiskLevel, Status
 
 
 class _Dummy(Detector):

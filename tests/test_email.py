@@ -1,5 +1,5 @@
 from pii_scanner.core.detectors.email import EmailDetector
-from pii_scanner.core.models import Status, PiiType, RiskLevel
+from pii_scanner.core.models import PiiType, RiskLevel, Status
 
 D = EmailDetector()
 

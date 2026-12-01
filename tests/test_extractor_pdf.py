@@ -1,8 +1,9 @@
 import os
 
 import pdf2image
-from reportlab.pdfgen import canvas
 from reportlab.lib.utils import ImageReader
+from reportlab.pdfgen import canvas
+
 from pii_scanner.core.extractors.pdf import PdfExtractor
 
 FIXTURE_PNG = os.path.join(os.path.dirname(__file__), "fixtures", "ocr_sample.png")
@@ -91,6 +92,7 @@ def test_corrupt_pdf_falls_back_to_ocr(tmp_path, monkeypatch):
     실측: PDFSyntaxError 25건 중 일부·PSEOF 6건은 poppler로는 렌더 가능한 실제 PDF.
     """
     from pdfminer.pdfparser import PDFSyntaxError
+
     import pii_scanner.core.extractors.pdf as pdfmod
 
     pdf = tmp_path / "corrupt.pdf"
@@ -132,7 +134,9 @@ def test_pdf_extract_located_labels_pages(tmp_path):
 
 def test_ocr_pages_get_real_page_numbers(monkeypatch, tmp_path):
     """스캔본 PDF 의 탐지 위치가 전부 p.1 로 찍히던 회귀 — 페이지 경계는 \x0c 여야 한다."""
-    import sys, types
+    import sys
+    import types
+
     import pii_scanner.core.extractors.pdf as pdfmod
 
     f = tmp_path / "scan.pdf"; f.write_bytes(b"%PDF-1.4 fake")
@@ -157,7 +161,9 @@ def test_ocr_pages_get_real_page_numbers(monkeypatch, tmp_path):
 def test_thin_text_layer_and_ocr_are_joined_by_a_page_break(monkeypatch, tmp_path):
     """텍스트 레이어가 얇아 OCR 을 덧붙일 때도 이음매는 페이지 경계여야 한다 —
     "\n" 으로 이으면 OCR 첫 페이지가 텍스트 레이어와 같은 페이지로 합쳐진다."""
-    import sys, types
+    import sys
+    import types
+
     import pii_scanner.core.extractors.pdf as pdfmod
 
     f = tmp_path / "thin.pdf"; f.write_bytes(b"%PDF-1.4 fake")

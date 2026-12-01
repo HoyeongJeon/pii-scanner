@@ -4,7 +4,6 @@ from __future__ import annotations
 # 최상단 import 대신 extract() 호출 시점에 지연 import 한다.
 # 이 방식은 .hwp 파일을 처리하지 않는 배포에서 의존성 설치를 강제하지 않기 위함이다.
 # (다른 추출기들은 필수 의존성이라 최상단 import 를 사용한다.)
-
 import io
 from contextlib import closing
 

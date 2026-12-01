@@ -1,5 +1,5 @@
-from pii_scanner.core.detectors import build_detectors, ALL_DETECTOR_KEYS
 from pii_scanner.config import ScanConfig
+from pii_scanner.core.detectors import ALL_DETECTOR_KEYS, build_detectors
 from pii_scanner.core.models import PiiType
 
 

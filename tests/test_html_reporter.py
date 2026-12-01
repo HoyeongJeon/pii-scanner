@@ -1,7 +1,13 @@
-from pii_scanner.reporters.html import write_html
 from pii_scanner.core.models import (
-    ScanResult, FileResult, PiiHit, PiiType, Status, Confidence, RiskLevel,
+    Confidence,
+    FileResult,
+    PiiHit,
+    PiiType,
+    RiskLevel,
+    ScanResult,
+    Status,
 )
+from pii_scanner.reporters.html import write_html
 
 
 def test_html_contains_kpi_and_no_raw(tmp_path):
@@ -159,6 +165,7 @@ def test_html_omits_unreadable_section_when_none(tmp_path):
 
 def test_html_states_uncovered_types(tmp_path):
     import datetime
+
     from pii_scanner.config import ScanConfig
     from pii_scanner.core.models import FileResult, ScanResult
     from pii_scanner.reporters.html import write_html

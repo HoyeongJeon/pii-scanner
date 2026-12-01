@@ -1,4 +1,4 @@
-from pii_scanner.core.models import PiiHit, PiiType, Status, Confidence, RiskLevel
+from pii_scanner.core.models import Confidence, PiiHit, PiiType, RiskLevel, Status
 from pii_scanner.core.postfilter import filter_corp_columns
 
 

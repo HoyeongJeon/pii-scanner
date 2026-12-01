@@ -2,7 +2,7 @@ import time
 
 from pii_scanner.core.extractors.base import Extractor
 from pii_scanner.core.locate import CellLocator, LineLocator, PageLineLocator
-from pii_scanner.core.models import PiiHit, PiiType, Status, Confidence, RiskLevel
+from pii_scanner.core.models import Confidence, PiiHit, PiiType, RiskLevel, Status
 
 
 def test_line_locator_labels_by_newline_count():
@@ -95,6 +95,7 @@ def test_cell_location_index_keeps_memory_small_for_many_cells():
     텍스트 자체는 24MB인데 5GB 상한에 걸려 MemoryError 로 스캔이 실패했다.
     """
     import tracemalloc
+
     from pii_scanner.core.locate import CellLocationIndex
 
     N = 200_000

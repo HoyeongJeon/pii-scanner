@@ -1,9 +1,10 @@
 import threading
-from pii_scanner.core.scanner import scan, scan_parallel
+
 from pii_scanner.config import ScanConfig
-from pii_scanner.connectors.base import SourceFile, Connector
+from pii_scanner.connectors.base import Connector, SourceFile
 from pii_scanner.connectors.state import ScanState
 from pii_scanner.core.extractors.base import Extractor
+from pii_scanner.core.scanner import scan, scan_parallel
 
 
 class _FakeSF(SourceFile):

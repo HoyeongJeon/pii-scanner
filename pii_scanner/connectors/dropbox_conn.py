@@ -10,7 +10,7 @@ import dropbox
 import requests
 
 from pii_scanner.config import ScanConfig
-from pii_scanner.connectors.base import SourceFile, Connector
+from pii_scanner.connectors.base import Connector, SourceFile
 
 
 def _retry(fn, max_tries: int = 5, sleep=time.sleep, rand=random.random):
@@ -45,8 +45,10 @@ def _retry(fn, max_tries: int = 5, sleep=time.sleep, rand=random.random):
 class DropboxSourceFile(SourceFile):
     """Dropbox 파일 — 진입 시 시스템 temp(동기화 폴더 밖)로 다운로드, 종료 시 삭제."""
 
-    def __init__(self, dbx, dbx_path: str, logical_path: str, temp_dir: str | None = None):
+    def __init__(self, dbx, dbx_path: str, logical_path: str, temp_dir: str | None = None,
+                 content_hash: str | None = None):
         self.dbx = dbx
+        self.content_hash = content_hash
         self.dbx_path = dbx_path            # path_lower — 다운로드용
         self.logical_path = logical_path    # path_display — 리포트용
         self._temp_dir = temp_dir           # None → 시스템 temp(동기화 폴더 밖)
@@ -104,7 +106,8 @@ class DropboxConnector(Connector):
                 if ext not in config.extensions:
                     continue
                 yield DropboxSourceFile(
-                    self.dbx, entry.path_lower, entry.path_display, self.temp_dir)
+                    self.dbx, entry.path_lower, entry.path_display, self.temp_dir,
+                    getattr(entry, "content_hash", None))
             nxt = res.cursor                                  # 람다 늦은바인딩 방지 위해 캡처
             if self.state is not None:
                 self.state.save_cursor(nxt)                   # 페이지 소진 후 갱신
@@ -127,7 +130,8 @@ class DropboxConnector(Connector):
         while True:
             batch = [
                 DropboxSourceFile(
-                    self.dbx, entry.path_lower, entry.path_display, self.temp_dir)
+                    self.dbx, entry.path_lower, entry.path_display, self.temp_dir,
+                    getattr(entry, "content_hash", None))
                 for entry in res.entries
                 if isinstance(entry, dropbox.files.FileMetadata)
                 and os.path.splitext(entry.name)[1].lower() in config.extensions

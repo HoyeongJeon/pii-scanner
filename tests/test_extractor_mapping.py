@@ -1,7 +1,8 @@
 import pytest
-from pii_scanner.core.extractors import get_extractor, UnsupportedFormat
-from pii_scanner.core.extractors.plaintext import PlaintextExtractor
+
+from pii_scanner.core.extractors import UnsupportedFormat, get_extractor
 from pii_scanner.core.extractors.hwpx import HwpxExtractor
+from pii_scanner.core.extractors.plaintext import PlaintextExtractor
 
 
 def test_txt_maps_to_plaintext():

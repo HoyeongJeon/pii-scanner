@@ -1,8 +1,15 @@
 import openpyxl
-from pii_scanner.reporters.excel import write_excel
+
 from pii_scanner.core.models import (
-    ScanResult, FileResult, PiiHit, PiiType, Status, Confidence, RiskLevel,
+    Confidence,
+    FileResult,
+    PiiHit,
+    PiiType,
+    RiskLevel,
+    ScanResult,
+    Status,
 )
+from pii_scanner.reporters.excel import write_excel
 
 
 def _result():
@@ -114,6 +121,7 @@ def test_excel_stream_keeps_key_pii_rows_when_cap_reached(tmp_path):
 def test_errors_sheet_separates_access_failure_from_extraction_failure(tmp_path):
     """감사에서 '폴더를 못 열었다'와 '파일 추출이 실패했다'는 의미가 다르다 — 열로 갈라야 한다."""
     import openpyxl
+
     from pii_scanner.core.models import FileResult, ScanResult
     from pii_scanner.reporters.excel import write_excel
 
@@ -134,6 +142,7 @@ def test_errors_sheet_separates_access_failure_from_extraction_failure(tmp_path)
 def test_summary_omits_access_failure_row_when_none(tmp_path):
     """0을 찍으면 순회 실패를 보고하지 않는 커넥터(Dropbox)에서 거짓 커버리지 보증이 된다."""
     import openpyxl
+
     from pii_scanner.core.models import FileResult, ScanResult
     from pii_scanner.reporters.excel import write_excel
 
@@ -149,6 +158,7 @@ def test_summary_omits_access_failure_row_when_none(tmp_path):
 def test_illegal_control_chars_in_path_do_not_kill_the_report(tmp_path):
     """제어문자·surrogate 가 섞인 경로 때문에 리포트가 통째로 안 나오면 안 된다."""
     import openpyxl
+
     from pii_scanner.core.models import FileResult, ScanResult
     from pii_scanner.reporters.excel import write_excel
 
@@ -162,7 +172,10 @@ def test_illegal_control_chars_in_path_do_not_kill_the_report(tmp_path):
 
 def test_summary_sheet_states_provenance_and_uncovered_types(tmp_path):
     """감사 산출물은 '언제·어느 버전으로·무엇을 검사했나'를 스스로 진술해야 한다."""
-    import datetime, openpyxl
+    import datetime
+
+    import openpyxl
+
     from pii_scanner.config import ScanConfig
     from pii_scanner.core.models import FileResult, ScanResult
     from pii_scanner.reporters.excel import write_excel

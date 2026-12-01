@@ -1,5 +1,5 @@
-from pii_scanner.connectors.local_fs import walk_files
 from pii_scanner.config import ScanConfig
+from pii_scanner.connectors.local_fs import walk_files
 
 
 def test_walk_finds_supported_only(tmp_path):

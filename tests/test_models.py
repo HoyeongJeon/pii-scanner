@@ -1,5 +1,11 @@
 from pii_scanner.core.models import (
-    PiiType, RiskLevel, Status, Confidence, PiiHit, FileResult, ScanResult
+    Confidence,
+    FileResult,
+    PiiHit,
+    PiiType,
+    RiskLevel,
+    ScanResult,
+    Status,
 )
 
 

@@ -9,7 +9,9 @@ from pii_scanner.connectors.base import Connector
 from pii_scanner.connectors.local_fs import LocalFsConnector
 from pii_scanner.core.detectors import build_detectors
 from pii_scanner.core.extractors import (
-    get_extractor, UnsupportedFormat, EncryptedFileError,
+    EncryptedFileError,
+    UnsupportedFormat,
+    get_extractor,
 )
 from pii_scanner.core.models import FileResult, ScanResult
 from pii_scanner.core.postfilter import filter_corp_columns

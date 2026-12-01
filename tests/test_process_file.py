@@ -1,9 +1,9 @@
-from pii_scanner.core.scanner import process_file
-from pii_scanner.core.detectors import build_detectors
 from pii_scanner.config import ScanConfig
 from pii_scanner.connectors.base import SourceFile
+from pii_scanner.core.detectors import build_detectors
 from pii_scanner.core.extractors import EncryptedFileError, UnsupportedFormat
 from pii_scanner.core.extractors.base import Extractor
+from pii_scanner.core.scanner import process_file
 
 
 class _FakeSF(SourceFile):
@@ -75,8 +75,8 @@ def test_process_file_isolates_detector_exception(monkeypatch):
 def test_one_throwing_detector_does_not_erase_the_other_detectors_hits(monkeypatch):
     """try 가 탐지기 루프 '밖'에 있으면 하나가 던졌을 때 그 파일이 통째로 0건이 된다 —
     실제로 3건 나오던 파일이 hits=[] 로 바뀌었다."""
-    from pii_scanner.core.detectors import build_detectors
     from pii_scanner.config import ScanConfig
+    from pii_scanner.core.detectors import build_detectors
 
     text = "주민 900101-1234568 / 폰 010-1234-5678 / 메일 a@example.com"
     _patch_ext(monkeypatch, {"/d/a.txt": text})

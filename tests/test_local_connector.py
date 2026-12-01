@@ -1,6 +1,6 @@
-from pii_scanner.connectors.local_fs import LocalFsConnector
-from pii_scanner.connectors.base import SourceFile
 from pii_scanner.config import ScanConfig
+from pii_scanner.connectors.base import SourceFile
+from pii_scanner.connectors.local_fs import LocalFsConnector
 
 
 def test_local_connector_yields_sourcefiles(tmp_path):
@@ -31,7 +31,9 @@ def test_local_sourcefile_enter_returns_real_path_exit_noop(tmp_path):
 # 회귀 가드가 아니다.
 # ---------------------------------------------------------------------------
 import os
+
 import pytest
+
 from pii_scanner.connectors.local_fs import walk_files
 
 
