@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 import json
 import os
 import re
@@ -10,19 +8,16 @@ from pii_scanner.core.models import (
     PiiHit,
     PiiType,
     RiskLevel,
-    ScanResult,
     Status,
 )
 
-# scan_id 는 파일명 구성요소가 되므로(그리고 CLI --scan-id 로 사용자 입력이 됨)
-# 경로 순회(../ 등)·구분자를 차단한다.
+# scan_id 는 파일명 구성요소(CLI --scan-id 사용자 입력)라 경로 순회를 차단한다.
 _SCAN_ID_RE = re.compile(r"[\w\-]+")
 
 
 def _hit_to_dict(h: PiiHit) -> dict:
     return {
-        "pii_type": h.pii_type.value, "status": h.status.value,
-        "snippet": h.snippet,                     # 마스킹된 스니펫 — 원문 아님
+        "pii_type": h.pii_type.value, "status": h.status.value, "snippet": h.snippet,
         "start": h.start, "end": h.end,
         "confidence": h.confidence.value, "risk": h.risk.value,
         "location": h.location,
@@ -37,6 +32,7 @@ def _hit_from_dict(d: dict) -> PiiHit:
     )
 
 
+# "path" 가 첫 키여야 한다 — 롤아웃 스크립트가 줄 앞머리 '{"path": "' 만 잘라 done-set 을 만든다.
 def _fr_to_dict(fr: FileResult) -> dict:
     return {
         "path": fr.path, "error": fr.error, "encrypted": fr.encrypted,
@@ -60,16 +56,15 @@ def default_state_dir() -> str:
 
 
 class ScanState:
-    """재개용 체크포인트. 완료 결과를 JSONL 로 적재하고 목록 커서를 사이드카에 저장한다.
+    """재개용 체크포인트: 완료 결과 JSONL(마스킹 스니펫만, D-005) + 목록 커서 사이드카.
 
-    JSONL 에는 마스킹된 스니펫만 들어간다(원문 PII 금지). 동기화 폴더 밖(`~/.config`)에 둔다.
+    동기화 폴더 밖(~/.config)에 둔다. 메서드는 jsonl_path·cursor_path·done 만 쓴다 — 롤아웃 스크립트의
+    FastDoneState 가 __init__ 을 건너뛰고 이 셋만 세운다.
     """
 
     def __init__(self, scan_id: str, base_dir: str | None = None):
         if not _SCAN_ID_RE.fullmatch(scan_id):
-            raise ValueError(
-                f"scan_id 는 영문/숫자/_/- 만 허용됩니다(경로 순회 차단): {scan_id!r}"
-            )
+            raise ValueError(f"scan_id 는 영문/숫자/_/- 만 허용됩니다(경로 순회 차단): {scan_id!r}")
         base = base_dir or default_state_dir()
         os.makedirs(base, exist_ok=True)
         self.jsonl_path = os.path.join(base, f"{scan_id}.jsonl")
@@ -87,8 +82,7 @@ class ScanState:
                 try:
                     yield _fr_from_dict(json.loads(line))
                 except (json.JSONDecodeError, KeyError, ValueError):
-                    # 크래시로 마지막 줄이 잘렸을 때 건너뜀 — 나머지 레코드는 유효(재개 가능)
-                    continue
+                    continue        # 크래시로 잘린 줄 — 나머지 레코드로 재개한다
 
     def is_done(self, path: str) -> bool:
         return path in self.done
@@ -99,18 +93,8 @@ class ScanState:
         self.done.add(fr.path)
 
     def iter_results(self):
-        """FileResult 제너레이터 — 대형 state 를 RAM 적재 없이 순회(T-014, 리포트 스트리밍용)."""
+        """대형 state 를 RAM 에 올리지 않고 순회한다(T-014) — 리포트·집계는 이것을 쓴다."""
         yield from self._iter_existing()
-
-    def load_results(self) -> ScanResult:
-        """전체 결과를 리스트로 적재 — 소형 스캔 전용.
-
-        대형 스캔(T-014: state 7.7GB)은 여기서 MemoryError 가 난다 —
-        리포트·집계는 iter_results() 스트리밍을 쓸 것.
-        """
-        result = ScanResult()
-        result.files = list(self._iter_existing())
-        return result
 
     def save_cursor(self, cursor: str | None) -> None:
         with open(self.cursor_path, "w", encoding="utf-8") as f:
@@ -120,5 +104,4 @@ class ScanState:
         if not os.path.exists(self.cursor_path):
             return None
         with open(self.cursor_path, encoding="utf-8") as f:
-            c = f.read().strip()
-        return c or None
+            return f.read().strip() or None

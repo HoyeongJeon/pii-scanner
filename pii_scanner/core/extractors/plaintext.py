@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 from pii_scanner.core.extractors.base import Extractor
 
 

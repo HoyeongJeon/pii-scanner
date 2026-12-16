@@ -99,15 +99,3 @@ def test_pdfminer_timeout_falls_back_to_ocr(monkeypatch, tmp_path):
     f.write_bytes(b"%PDF-1.4 fake")
     pdfmod.PdfExtractor().extract(str(f))          # 예외 전파 없이 반환해야 함
     assert len(fake.convert_calls) == 2            # pdfminer 실패 → OCR 폴백 진입(2페이지 변환 시도)
-
-
-def test_born_digital_skips_ocr(monkeypatch, tmp_path):
-    # 텍스트 레이어가 충분하면 OCR 경로로 안 가야 함(pdf2image 미호출)
-    monkeypatch.setattr(pdfmod, "extract_text", lambda p: "가" * 400)
-    boom = types.ModuleType("pdf2image")
-    boom.pdfinfo_from_path = lambda *a, **k: (_ for _ in ()).throw(
-        AssertionError("born-digital 인데 OCR 경로 진입!"))
-    monkeypatch.setitem(sys.modules, "pdf2image", boom)
-    f = tmp_path / "digital.pdf"
-    f.write_bytes(b"%PDF-1.4 fake")
-    assert pdfmod.PdfExtractor().extract(str(f)) == "가" * 400

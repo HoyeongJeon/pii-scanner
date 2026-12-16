@@ -25,7 +25,8 @@ def test_borndigital_fast_path_no_ocr(tmp_path, monkeypatch):
     c.drawString(40, y, "contact ho@example.com")
     c.save()
 
-    # OCR 경로로 새면 즉시 실패 — fast-path(텍스트 충분)는 convert_from_path를 부르면 안 됨
+    # OCR 경로로 새면 즉시 실패 — 페이지 변환 실패는 페이지 단위로 격리되므로 pdfinfo 에서 막는다
+    monkeypatch.setattr(pdf2image, "pdfinfo_from_path", _boom)
     monkeypatch.setattr(pdf2image, "convert_from_path", _boom)
 
     text = PdfExtractor().extract(str(p))

@@ -52,56 +52,32 @@ def _two_dept():
     ]
 
 
-# ── list_team_members ─────────────────────────────────────────────────────────
-def test_list_members_single_page():
-    team = FakeTeam([_Page(_two_dept())])
-    out = dropbox_client.list_team_members(team)
-    assert [m["email"] for m in out] == ["dept90@example.com", "dept20@example.com"]
-    assert out[0] == {
-        "member_id": "id1", "email": "dept90@example.com",
-        "name": "Alpha Support", "status": "active",
-    }
-
-
 def test_list_members_paginated():
     team = FakeTeam([
         _Page([_two_dept()[0]], has_more=True, cursor="c1"),
         _Page([_two_dept()[1]], has_more=False),
     ])
-    out = dropbox_client.list_team_members(team)
-    assert len(out) == 2
-    assert out[1]["member_id"] == "id2"
+    assert dropbox_client.list_team_members(team) == [
+        {"member_id": "id1", "email": "dept90@example.com", "name": "Alpha Support",
+         "status": "active"},
+        {"member_id": "id2", "email": "dept20@example.com", "name": "Alpha Planning",
+         "status": "active"},
+    ]
 
 
-# ── find_member ───────────────────────────────────────────────────────────────
-def test_find_by_email_is_case_insensitive():
-    team = FakeTeam([_Page(_two_dept())])
-    m = dropbox_client.find_member(team, email="DePt90@Example.COM")
-    assert m["member_id"] == "id1"
+@pytest.mark.parametrize("kw", [{"email": "DePt90@Example.COM"}, {"name": "Alpha Sup"}])
+def test_find_member_by_email_case_insensitive_or_partial_name(kw):
+    assert dropbox_client.find_member(FakeTeam([_Page(_two_dept())]), **kw)["member_id"] == "id1"
 
 
-def test_find_by_name_partial():
-    team = FakeTeam([_Page(_two_dept())])
-    m = dropbox_client.find_member(team, name="Alpha Sup")
-    assert m["email"] == "dept90@example.com"
-
-
-def test_find_ambiguous_name_raises():
-    team = FakeTeam([_Page(_two_dept())])
-    with pytest.raises(ValueError, match="매칭"):
-        dropbox_client.find_member(team, name="Alpha")   # 둘 다 'Alpha' 포함
-
-
-def test_find_missing_raises():
-    team = FakeTeam([_Page(_two_dept())])
-    with pytest.raises(ValueError, match="찾을 수 없"):
-        dropbox_client.find_member(team, email="nobody@example.com")
-
-
-def test_find_requires_selector():
-    team = FakeTeam([_Page(_two_dept())])
-    with pytest.raises(ValueError, match="지정"):
-        dropbox_client.find_member(team)
+@pytest.mark.parametrize("kw,match", [
+    ({"name": "Alpha"}, "매칭"),                     # 둘 다 'Alpha' 포함
+    ({"email": "nobody@example.com"}, "찾을 수 없"),
+    ({}, "지정"),
+])
+def test_find_member_errors(kw, match):
+    with pytest.raises(ValueError, match=match):
+        dropbox_client.find_member(FakeTeam([_Page(_two_dept())]), **kw)
 
 
 # ── member_client / make_team_client ──────────────────────────────────────────

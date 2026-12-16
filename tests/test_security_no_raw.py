@@ -1,10 +1,6 @@
-import openpyxl
-
 from pii_scanner.config import ScanConfig
-from pii_scanner.core.extractors.base import Extractor
 from pii_scanner.core.scanner import scan_paths
-from pii_scanner.reporters.excel import write_excel
-from pii_scanner.reporters.html import write_html
+from tests.conftest import FakeConn, workbook_text, write_html, write_xlsx
 
 # 리포트에 절대 나오면 안 되는 "원문/민감부" (합성값).
 # 주의: 휴대폰/유선 끝 4자리("5678"/"4567")는 승인된 마스킹 형식
@@ -59,16 +55,8 @@ def _make_src(tmp_path):
 def test_excel_has_no_raw_pii(tmp_path):
     src = _make_src(tmp_path)
     result = scan_paths([str(src)], ScanConfig())
-    out = tmp_path / "r.xlsx"
-    write_excel(result, str(out))
-    wb = openpyxl.load_workbook(str(out))
-    blob = " ".join(
-        str(c.value)
-        for ws in wb.worksheets
-        for row in ws.iter_rows()
-        for c in row
-        if c.value is not None
-    )
+    wb = write_xlsx(result.files, tmp_path / "r.xlsx")
+    blob = workbook_text(wb)
     assert wb["errors"].max_row > 1, "errors 시트가 비면 유출 지점을 검사하지 않은 것이다"
     for secret in RAW_SECRETS:
         assert secret not in blob, f"원문 유출: {secret}"
@@ -77,9 +65,7 @@ def test_excel_has_no_raw_pii(tmp_path):
 def test_html_has_no_raw_pii(tmp_path):
     src = _make_src(tmp_path)
     result = scan_paths([str(src)], ScanConfig())
-    out = tmp_path / "r.html"
-    write_html(result, str(out))
-    blob = out.read_text(encoding="utf-8")
+    blob = write_html(result.files, tmp_path / "r.html")
     for secret in RAW_SECRETS:
         assert secret not in blob, f"원문 유출: {secret}"
 
@@ -98,29 +84,15 @@ def test_state_jsonl_has_no_raw_pii(tmp_path):
         assert secret not in blob, f"상태파일 원문 유출: {secret}"
 
 
-def test_parallel_state_jsonl_has_no_raw_pii(tmp_path, monkeypatch):
+def test_parallel_state_jsonl_has_no_raw_pii(tmp_path, fake_extract):
     # 병렬 경로(scan_parallel)도 상태파일에 마스킹 스니펫만 남겨야 한다.
-    import pii_scanner.core.scanner as scn
-    from pii_scanner.connectors.base import Connector, SourceFile
     from pii_scanner.connectors.state import ScanState
     from pii_scanner.core.scanner import scan_parallel
 
     src = _make_src(tmp_path)
-    text = (src / "a.txt").read_text(encoding="utf-8")
-
-    class _SF(SourceFile):
-        def __init__(self, p): self.logical_path = p
-        def __enter__(self): return self.logical_path
-        def __exit__(self, *exc): pass
-    class _Conn(Connector):
-        def iter_files(self, config):
-            yield _SF("/d/a.txt")
-    class _Ext(Extractor):
-        def extract(self, local): return text
-    monkeypatch.setattr(scn, "get_extractor", lambda path: _Ext())
-
+    fake_extract({"/d/a.txt": (src / "a.txt").read_text(encoding="utf-8")})
     st = ScanState("secpar", base_dir=str(tmp_path / "state"))
-    scan_parallel(_Conn(), ScanConfig(), state=st, max_workers=4)
+    scan_parallel(FakeConn(["/d/a.txt"]), ScanConfig(), state=st, max_workers=4)
     blob = open(st.jsonl_path, encoding="utf-8").read()
     for secret in RAW_SECRETS:
         assert secret not in blob, f"병렬 상태파일 원문 유출: {secret}"
@@ -145,12 +117,6 @@ def test_dropbox_temp_is_outside_any_sync_folder():
         assert "Dropbox" not in local and "dropbox" not in os.path.dirname(local).lower()
 
 
-def _error_strings(out_path):
-    import openpyxl
-    ws = openpyxl.load_workbook(str(out_path))["errors"]
-    return [str(row[1]) for row in ws.iter_rows(min_row=2, values_only=True) if row[1]]
-
-
 def test_error_reasons_never_carry_third_party_message_bodies(tmp_path):
     """사유는 예외 '타입'만. 파싱 라이브러리는 실패한 파일의 내용을 메시지에 박는다 —
     xlrd 의 getbof 는 파일 앞 8바이트를 넣고, 그 자리에 주민번호·이메일이 올 수 있다.
@@ -159,10 +125,9 @@ def test_error_reasons_never_carry_third_party_message_bodies(tmp_path):
 
     src = _make_src(tmp_path)
     result = scan_paths([str(src)], ScanConfig())
-    out = tmp_path / "r.xlsx"
-    write_excel(result, str(out))
+    wb = write_xlsx(result.files, tmp_path / "r.xlsx")
 
-    reasons = _error_strings(out)
+    reasons = [str(r[1]) for r in wb["errors"].iter_rows(min_row=2, values_only=True) if r[1]]
     assert reasons, "실패 파일이 없으면 이 테스트는 아무것도 검증하지 않는다"
     for reason in reasons:
         assert not re.search(r"\d{4}", reason), f"사유에 숫자열이 실렸다(원문 유출 의심): {reason}"

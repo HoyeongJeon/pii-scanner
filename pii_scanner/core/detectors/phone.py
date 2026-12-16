@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 import re
 from collections.abc import Iterator
 
@@ -27,13 +25,9 @@ class MobileDetector(Detector):
 
     def find(self, text: str) -> Iterator[PiiHit]:
         for m in _MOBILE.finditer(text):
-            head, mid, tail = m.group(1), m.group(2), m.group(3)
+            head, mid, tail = m.groups()
             status = Status.MASKED if count_masks(mid) >= 3 else Status.EXPOSED
-            snippet = f"{head}-****-{tail}"
-            yield PiiHit(
-                self.pii_type, status, snippet, m.start(), m.end(),
-                Confidence.CONFIRMED, self.risk,
-            )
+            yield self._hit(m, status, f"{head}-****-{tail}", Confidence.CONFIRMED)
 
 
 class LandlineDetector(Detector):
@@ -42,11 +36,7 @@ class LandlineDetector(Detector):
 
     def find(self, text: str) -> Iterator[PiiHit]:
         for m in _LANDLINE.finditer(text):
-            head, mid, tail = m.group(1), m.group(2), m.group(3)
+            head, _, tail = m.groups()
             if head.startswith("01") and len(head) == 3:
                 continue  # 휴대폰은 MobileDetector 소관
-            snippet = f"{head}-***-{tail}"
-            yield PiiHit(
-                self.pii_type, Status.EXPOSED, snippet, m.start(), m.end(),
-                Confidence.PRESUMED, self.risk,
-            )
+            yield self._hit(m, Status.EXPOSED, f"{head}-***-{tail}", Confidence.PRESUMED)

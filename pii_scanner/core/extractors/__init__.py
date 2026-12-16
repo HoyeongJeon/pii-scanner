@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 import os
 
 from pii_scanner.core.extractors.base import EncryptedFileError
@@ -36,7 +34,6 @@ _MAP = {
 
 def get_extractor(path: str):
     ext = os.path.splitext(path)[1].lower()
-    cls = _MAP.get(ext)
-    if cls is None:
+    if ext not in _MAP:
         raise UnsupportedFormat(ext)
-    return cls()
+    return _MAP[ext]()

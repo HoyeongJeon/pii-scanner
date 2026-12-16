@@ -1,20 +1,14 @@
-from __future__ import annotations
-
 from jinja2 import Environment
 
-from pii_scanner.core.models import ScanResult, Status
+from pii_scanner.core.models import Status
 from pii_scanner.reporters.budget import RowBudget
-from pii_scanner.reporters.summary import Summary, summarize
+from pii_scanner.reporters.summary import Summary
 
-# 탐지 목록 표 행 상한 — 대형 스캔(hit 수천만 건)에서 HTML 이 수 GB 로 커지는 것 방지.
-# 초과분은 생략 안내만 남긴다(전체 데이터는 report.xlsx findings / state JSONL).
+# 행 상한 — 대형 스캔(hit 수천만)에서 HTML 이 수 GB 가 되고, 폴더 목록이 파일 수에 비례해 램을 먹는 것 방지.
 MAX_HTML_HITS = 10_000
-
-# 읽지 못한 폴더 목록 상한 — 이 목록만 파일 수에 비례해 늘어나므로 램을 유계로 묶는다.
 MAX_HTML_UNREADABLE = 200
 
-# autoescape=True: 스캔된 파일경로/스니펫에 포함될 수 있는 <, >, &, " 를
-# 자동 이스케이프해 리포트 HTML 인젝션(XSS)·레이아웃 깨짐을 방지한다.
+# autoescape: 파일경로·스니펫의 <, >, & 로 인한 리포트 XSS·레이아웃 깨짐 방지.
 _TEMPLATE = Environment(autoescape=True).from_string(
     """<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><title>PII 스캔 리포트</title>
@@ -97,13 +91,7 @@ th,td{border:1px solid #ddd;padding:.4rem .6rem;text-align:left}
 
 def write_html_stream(files, out_path: str, summary: Summary,
                       max_hits: int = MAX_HTML_HITS) -> None:
-    """FileResult 이터러블을 1회 순회하며 report.html 을 쓴다(T-014).
-
-    RAM 에 쌓는 것은 상한 이하의 탐지 목록 행·파일별 노출 건수·암호화 목록뿐이라
-    대형 스캔에서도 메모리가 유계다. 집계는 summarize_iter 결과를 summary 로 받는다
-    (이터러블이 1회성 제너레이터일 수 있어 내부에서 재순회하지 않는다).
-    """
-    budget = RowBudget(summary, max_hits)   # 엑셀과 같은 우선순위 규칙을 공유한다
+    budget = RowBudget(summary, max_hits)
     top = []
     hits = []
     encrypted = []
@@ -138,8 +126,3 @@ def write_html_stream(files, out_path: str, summary: Summary,
     )
     with open(out_path, "w", encoding="utf-8") as f:
         f.write(html)
-
-
-def write_html(result: ScanResult, out_path: str, summary: Summary | None = None) -> None:
-    """소형 스캔용 래퍼. summary 를 주면 그것을 쓴다 — excel 과 같은 집계·출처를 쓰도록."""
-    write_html_stream(result.files, out_path, summary or summarize(result))

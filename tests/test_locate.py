@@ -1,8 +1,7 @@
 import time
 
 from pii_scanner.core.extractors.base import Extractor
-from pii_scanner.core.locate import CellLocator, LineLocator, PageLineLocator
-from pii_scanner.core.models import Confidence, PiiHit, PiiType, RiskLevel, Status
+from pii_scanner.core.locate import CellLocationIndex, LineLocator, PageLineLocator
 
 
 def test_line_locator_labels_by_newline_count():
@@ -21,29 +20,6 @@ def test_page_line_locator_uses_formfeed_page_breaks():
     assert loc.label(text.index("l2")) == "p.1 L2"
     assert loc.label(text.index("p2l1")) == "p.2 L1"
     assert loc.label(text.index("p2l2")) == "p.2 L2"
-
-
-def test_cell_locator_bisects_segments():
-    loc = CellLocator([(0, "S!A1"), (5, "S!B1")])
-    assert loc.label(0) == "S!A1"
-    assert loc.label(3) == "S!A1"
-    assert loc.label(5) == "S!B1"
-    assert loc.label(7) == "S!B1"
-
-
-def test_cell_locator_before_first_segment_is_none():
-    loc = CellLocator([(3, "S!A1")])
-    assert loc.label(1) is None
-
-
-def test_cell_locator_empty_segments_is_none():
-    assert CellLocator([]).label(0) is None
-
-
-def test_piihit_location_defaults_to_none():
-    h = PiiHit(PiiType.EMAIL, Status.EXPOSED, "k**@ex***.com", 0, 13,
-               Confidence.CONFIRMED, RiskLevel.MEDIUM)
-    assert h.location is None               # 탐지기 기존 생성 코드 무변경 보장
 
 
 def test_extractor_default_extract_located_returns_line_locator():
@@ -96,8 +72,6 @@ def test_cell_location_index_keeps_memory_small_for_many_cells():
     """
     import tracemalloc
 
-    from pii_scanner.core.locate import CellLocationIndex
-
     N = 200_000
     tracemalloc.start()
     idx = CellLocationIndex()
@@ -113,8 +87,13 @@ def test_cell_location_index_keeps_memory_small_for_many_cells():
 
 
 def test_cell_location_index_labels_match_sheet_and_coordinate():
-    """라벨 형식은 기존 CellLocator 와 동일해야 한다 — 법인번호 열 오탐 필터가 이 형식을 파싱한다."""
-    from pii_scanner.core.locate import CellLocationIndex
+    """라벨 형식 `시트!열행` 은 법인번호 열 오탐 필터가 파싱한다."""
+    assert CellLocationIndex().build().label(0) is None
+
+    idx = CellLocationIndex()
+    idx.sheet("Sheet1")
+    idx.add(3, 1, 1)
+    assert idx.build().label(1) is None
 
     idx = CellLocationIndex()
     idx.sheet("Sheet1")

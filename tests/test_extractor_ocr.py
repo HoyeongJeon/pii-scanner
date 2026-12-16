@@ -6,10 +6,6 @@ from pii_scanner.core.extractors.ocr import ImageOcrExtractor, ocr_image
 
 FIXTURE = os.path.join(os.path.dirname(__file__), "fixtures", "ocr_sample.png")
 
-# ---------------------------------------------------------------------------
-# Import-smoke: ImageOcrExtractor 클래스 자체는 pytesseract 없어도 import 가능해야 한다.
-# ---------------------------------------------------------------------------
-
 def test_class_importable_without_pytesseract(monkeypatch):
     """pytesseract 미설치 환경에서도 ocr 모듈이 import 돼야 한다(지연 import 보증)"""
     import importlib
@@ -33,16 +29,10 @@ def test_class_importable_without_pytesseract(monkeypatch):
     import pii_scanner.core.extractors as pkg
     assert pkg.ocr is orig, "부모 패키지 속성이 새 모듈을 가리키면 이후 ocr_image 모킹이 무력화된다"
 
+
 def test_ocr_extracts_text():
     text = ImageOcrExtractor().extract(FIXTURE)
     norm = text.replace(" ", "")
-    assert "홍길동" in norm
-    assert "900101-1234567" in norm
-
-def test_ocr_image_reads_korea():
-    """공유 함수 ocr_image: PIL 이미지 한 장을 받아 한글 텍스트를 뽑는다."""
-    img = Image.open(FIXTURE)
-    norm = ocr_image(img).replace(" ", "")
     assert "홍길동" in norm
     assert "900101-1234567" in norm
 

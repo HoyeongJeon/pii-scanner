@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 from pii_scanner.core.detectors.rrn import RrnDetector
 from pii_scanner.core.models import PiiType
 

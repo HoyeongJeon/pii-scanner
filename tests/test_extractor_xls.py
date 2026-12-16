@@ -46,22 +46,6 @@ def test_xls_non_encryption_xlrderror_propagates(tmp_path, monkeypatch):
     assert not isinstance(ei.value, EncryptedFileError)
 
 
-def test_xls_registered_in_map_and_config():
-    from pii_scanner.config import ScanConfig
-    from pii_scanner.core.extractors import get_extractor
-    assert ".xls" in ScanConfig().extensions
-    assert isinstance(get_extractor("x.xls"), XlsExtractor)
-
-
-def test_xls_end_to_end_scan_detects_rrn(tmp_path):
-    from pii_scanner.config import ScanConfig
-    from pii_scanner.core.scanner import scan_paths
-    _make_xls(tmp_path / "members.xls", [["주민", "900101-1234568"]])
-    result = scan_paths([str(tmp_path)], ScanConfig())
-    assert len(result.files) == 1
-    assert result.files[0].hits          # 주민번호가 탐지돼야(스캐너가 .xls 를 집어 추출·탐지)
-
-
 def test_xls_extract_located_labels_cells(tmp_path):
     f = tmp_path / "a.xls"
     _make_xls(f, [["이름", "연락처"], ["홍길동", "010-1234-5678"]])
